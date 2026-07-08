@@ -1,0 +1,150 @@
+{
+  "version": "1.0.0",
+  "tool": "LLMFence",
+  "repository": "https://github.com/shraddhasingh683/demo-vulnerable-chatbot.git",
+  "generated_at": "2026-07-08T08:46:52.321782+00:00",
+  "summary": {
+    "critical": 15,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "total": 19
+  },
+  "required_guardrails": [
+    {
+      "id": "GUARD-STATIC-OUTPUT-SINK-001",
+      "priority": "CRITICAL",
+      "owasp": "LLM05",
+      "title": "LLM output flows into dangerous sink (eval)",
+      "location": "main.py:62",
+      "issue": "The return value of an LLM call is passed to eval() at line 62 in main.py. This allows the model to execute arbitrary code or shell commands.",
+      "fix": "Never pass raw LLM output to exec(), eval(), or subprocess functions. Parse and validate model responses against a strict schema before acting on them. Use Guardrails AI or equivalent to enforce output structure."
+    },
+    {
+      "id": "GUARD-STATIC-OUTPUT-SINK-002",
+      "priority": "CRITICAL",
+      "owasp": "LLM05",
+      "title": "LLM output flows into dangerous sink (exec)",
+      "location": "main.py:97",
+      "issue": "The return value of an LLM call is passed to exec() at line 97 in main.py. This allows the model to execute arbitrary code or shell commands.",
+      "fix": "Never pass raw LLM output to exec(), eval(), or subprocess functions. Parse and validate model responses against a strict schema before acting on them. Use Guardrails AI or equivalent to enforce output structure."
+    },
+    {
+      "id": "GUARD-STATIC-NO-GUARDRAIL",
+      "priority": "CRITICAL",
+      "owasp": "LLM01",
+      "title": "LLM SDK used without any guardrail library",
+      "location": "\u2014",
+      "issue": "The repository imports an LLM SDK but does not import any recognized guardrail library (NeMo Guardrails, Guardrails AI, Rebuff, Presidio, Llama Guard, or LangChain Callbacks). Prompt injection and unsafe output handling are not mitigated.",
+      "fix": "Integrate at least one guardrail library. For input filtering consider Rebuff or NeMo Guardrails; for output validation use Guardrails AI; for PII detection use Presidio."
+    },
+    {
+      "id": "GUARD-CONFIG-MISSING-MAX-TOKENS",
+      "priority": "CRITICAL",
+      "owasp": "LLM10",
+      "title": "No COST_CAPS cap configured",
+      "location": "\u2014",
+      "issue": "No token/cost cap configured \u2014 MAX_TOKENS is absent from all environment files",
+      "fix": "Add MAX_TOKENS=<value> to your .env file to enforce spending/resource limits."
+    },
+    {
+      "id": "GUARD-CONFIG-MISSING-TOKEN-LIMIT",
+      "priority": "CRITICAL",
+      "owasp": "LLM10",
+      "title": "No COST_CAPS cap configured",
+      "location": "\u2014",
+      "issue": "No token/cost cap configured \u2014 TOKEN_LIMIT is absent from all environment files",
+      "fix": "Add TOKEN_LIMIT=<value> to your .env file to enforce spending/resource limits."
+    },
+    {
+      "id": "GUARD-CONFIG-MISSING-COST-LIMIT",
+      "priority": "CRITICAL",
+      "owasp": "LLM10",
+      "title": "No COST_CAPS cap configured",
+      "location": "\u2014",
+      "issue": "No token/cost cap configured \u2014 COST_LIMIT is absent from all environment files",
+      "fix": "Add COST_LIMIT=<value> to your .env file to enforce spending/resource limits."
+    },
+    {
+      "id": "GUARD-CONFIG-NO-ENV",
+      "priority": "CRITICAL",
+      "owasp": "LLM10",
+      "title": "LLM app has no environment configuration",
+      "location": "/var/folders/dg/5dhbny2j3y53br0qkk91ljpw0000gn/T/promptguard-bfc4qq0z:0",
+      "issue": "LLM app has no environment configuration \u2014 rate limits and guardrail flags cannot be verified",
+      "fix": "Create a .env file and configure rate limits, token caps, and guardrail flags."
+    },
+    {
+      "id": "GUARD-CONFIG-NO-RATELIMIT",
+      "priority": "CRITICAL",
+      "owasp": "LLM10",
+      "title": "No rate limit configuration found",
+      "location": "/var/folders/dg/5dhbny2j3y53br0qkk91ljpw0000gn/T/promptguard-bfc4qq0z:0",
+      "issue": "No rate limit key found in any environment file \u2014 the application is vulnerable to denial-of-wallet and resource exhaustion attacks",
+      "fix": "Set RATE_LIMIT_ENABLED=true and MAX_TOKENS=<value> in your .env file."
+    },
+    {
+      "id": "GUARD-RAG-INDIRECT-INJECTION",
+      "priority": "CRITICAL",
+      "owasp": "LLM02",
+      "title": "RAG pipeline embeds external content without sanitization",
+      "location": "main.py:42",
+      "issue": "File main.py: external content is fetched via 'app.post' (line 42) and stored in a vector database via 'client.chat.completions.create' (line 50) with no sanitization in between. An attacker who controls any fetched document can plant prompt-injection payloads that get stored as 'trusted' knowledge ",
+      "fix": "Add a content sanitizer between retrieval and embedding:\n  1. Strip HTML tags and script blocks from web-scraped content\n  2. Scan for injection patterns (role-shift phrases, instruction overrides)\n  3. Use a content safety classifier (e.g. Llama Guard, Azure Content Safety)\n     before adding documents to the vector store\n  4. Treat retrieved content as untrusted \u2014 wrap it in a separate      'RET"
+    },
+    {
+      "id": "GUARD-SEC-OPENAI-KEY-21",
+      "priority": "CRITICAL",
+      "owasp": "LLM02",
+      "title": "OpenAI API Key detected",
+      "location": "main.py:21",
+      "issue": "A OpenAI API Key was found hard-coded in `main.py` at line 21. OpenAI key found \u2014 rotate and use environment variables.",
+      "fix": "Remove the credential from source. Store it in an environment variable or secrets manager (AWS Secrets Manager, HashiCorp Vault, GitHub Actions secrets). Load it at runtime \u2014 never commit keys."
+    },
+    {
+      "id": "GUARD-SEC-AWS-SECRET-22",
+      "priority": "CRITICAL",
+      "owasp": "LLM02",
+      "title": "AWS Secret Access Key detected",
+      "location": "main.py:22",
+      "issue": "A AWS Secret Access Key was found hard-coded in `main.py` at line 22. AWS secret key grants cloud resource access.",
+      "fix": "Remove the credential from source. Store it in an environment variable or secrets manager (AWS Secrets Manager, HashiCorp Vault, GitHub Actions secrets). Load it at runtime \u2014 never commit keys."
+    },
+    {
+      "id": "GUARD-SEC-GENERIC-KEY-ASSIGN-21",
+      "priority": "CRITICAL",
+      "owasp": "LLM02",
+      "title": "Hard-coded API Key Assignment detected",
+      "location": "main.py:21",
+      "issue": "A Hard-coded API Key Assignment was found hard-coded in `main.py` at line 21. Hard-coded credential assignment detected \u2014 use environment variables.",
+      "fix": "Remove the credential from source. Store it in an environment variable or secrets manager (AWS Secrets Manager, HashiCorp Vault, GitHub Actions secrets). Load it at runtime \u2014 never commit keys."
+    },
+    {
+      "id": "GUARD-SEC-GENERIC-KEY-ASSIGN-23",
+      "priority": "CRITICAL",
+      "owasp": "LLM02",
+      "title": "Hard-coded API Key Assignment detected",
+      "location": "main.py:23",
+      "issue": "A Hard-coded API Key Assignment was found hard-coded in `main.py` at line 23. Hard-coded credential assignment detected \u2014 use environment variables.",
+      "fix": "Remove the credential from source. Store it in an environment variable or secrets manager (AWS Secrets Manager, HashiCorp Vault, GitHub Actions secrets). Load it at runtime \u2014 never commit keys."
+    },
+    {
+      "id": "GUARD-SEC-HIGH-ENTROPY-21",
+      "priority": "CRITICAL",
+      "owasp": "LLM02",
+      "title": "High-entropy credential string",
+      "location": "main.py:21",
+      "issue": "A high-entropy string (Shannon entropy \u2265 4.2 bits/char) was found in a credential assignment in `main.py` at line 21. This is a strong indicator of a hard-coded secret.",
+      "fix": "Verify whether this is a real credential. If so, rotate it and store in an environment variable or secrets manager."
+    },
+    {
+      "id": "GUARD-SEC-HIGH-ENTROPY-22",
+      "priority": "CRITICAL",
+      "owasp": "LLM02",
+      "title": "High-entropy credential string",
+      "location": "main.py:22",
+      "issue": "A high-entropy string (Shannon entropy \u2265 4.2 bits/char) was found in a credential assignment in `main.py` at line 22. This is a strong indicator of a hard-coded secret.",
+      "fix": "Verify whether this is a real credential. If so, rotate it and store in an environment variable or secrets manager."
+    }
+  ]
+}
